@@ -4,1568 +4,310 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>로켓 연료 질량 최적화 분석실</title>
-
+<title>Rocket Fuel Optimizer</title>
 <style>
-:root{
-  --bg:#f4f6f9;
-  --white:#fff;
-  --ink:#172033;
-  --muted:#687386;
-  --line:#dce2ea;
-  --blue:#2563eb;
-  --blue-light:#eaf1ff;
-  --green:#16845b;
-  --red:#d14343;
-}
+:root{--bg:#f4f6f8;--panel:#fff;--line:#d8dee6;--text:#182230;--muted:#657386;--blue:#2563eb;--cyan:#0f8b83}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:Arial,"Noto Sans KR",sans-serif;
-}
-header{
-  background:white;
-  border-bottom:1px solid var(--line);
-  padding:18px 4%;
-}
-.header-inner,main,.nav-inner{
-  max-width:1250px;
-  margin:auto;
-}
-.brand{
-  font-size:11px;
-  letter-spacing:2px;
-  color:var(--blue);
-  font-weight:700;
-}
-h1{font-size:23px;margin:7px 0}
-.subtitle{font-size:12px;color:var(--muted)}
-nav{
-  background:white;
-  border-bottom:1px solid var(--line);
-}
-.nav-inner{
-  display:flex;
-  gap:7px;
-  padding:10px 4%;
-}
-button{
-  cursor:pointer;
-  font-family:inherit;
-}
-.nav-btn{
-  border:1px solid var(--line);
-  background:white;
-  padding:9px 17px;
-  color:var(--muted);
-  font-size:13px;
-}
-.nav-btn.active{
-  color:white;
-  background:var(--blue);
-  border-color:var(--blue);
-}
-main{padding:18px 4% 35px}
-.page{display:none}
-.page.active{display:block}
-.panel{
-  background:white;
-  border:1px solid var(--line);
-  padding:15px;
-  margin-bottom:13px;
-}
-.panel h2{
-  font-size:16px;
-  margin:0 0 12px;
-}
-.panel h3{
-  font-size:13px;
-  margin:0 0 9px;
-}
-.desc{
-  color:var(--muted);
-  font-size:11px;
-  margin:-5px 0 12px;
-  line-height:1.5;
-}
-.input-grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
-}
-.field label{
-  display:block;
-  font-size:11px;
-  color:var(--muted);
-  margin-bottom:5px;
-}
-.field input,.field select{
-  width:100%;
-  padding:9px;
-  border:1px solid var(--line);
-  background:white;
-  color:var(--ink);
-  font-size:13px;
-  border-radius:0;
-}
-.field input:focus,.field select:focus{
-  outline:1px solid var(--blue);
-}
-.unit{
-  font-size:10px;
-  color:#8792a2;
-  margin-top:3px;
-}
-.primary{
-  border:0;
-  background:var(--blue);
-  color:white;
-  padding:11px 15px;
-  font-size:13px;
-  font-weight:700;
-}
-.primary:hover{background:#1d4ed8}
-.secondary{
-  background:white;
-  border:1px solid var(--line);
-  color:var(--ink);
-  padding:9px 12px;
-  font-size:12px;
-}
-button:disabled{
-  opacity:.45;
-  cursor:not-allowed;
-}
-.run-btn{
-  width:100%;
-  margin-top:13px;
-}
-.message{
-  display:none;
-  padding:10px;
-  border:1px solid #efb6b6;
-  background:#fff3f3;
-  color:#a12d2d;
-  font-size:12px;
-  margin-top:10px;
-}
-.results-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
-}
-.result-card{
-  background:white;
-  border:1px solid var(--line);
-  padding:13px;
-  min-width:0;
-}
-.result-card.green{border-top:3px solid var(--green)}
-.result-card.gray{border-top:3px solid #8792a2}
-.result-card.blue{border-top:3px solid var(--blue)}
-.result-tag{
-  font-size:11px;
-  color:var(--muted);
-}
-.result-number{
-  font-size:22px;
-  font-weight:700;
-  margin:8px 0;
-  overflow-wrap:anywhere;
-}
-.result-detail{
-  font-size:11px;
-  color:var(--muted);
-  line-height:1.6;
-}
-.escape-box{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-}
-.escape-item{
-  background:#f7f9fc;
-  border:1px solid var(--line);
-  padding:11px;
-}
-.escape-item span{
-  display:block;
-  font-size:11px;
-  color:var(--muted);
-  margin-bottom:5px;
-}
-.escape-item strong{
-  font-size:18px;
-}
-.two-col{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:14px;
-}
-canvas{
-  width:100%;
-  height:205px;
-  display:block;
-}
-.legend{
-  display:flex;
-  gap:14px;
-  font-size:10px;
-  color:var(--muted);
-  margin-top:5px;
-}
-.legend i{
-  display:inline-block;
-  width:8px;height:8px;
-  margin-right:4px;
-}
-.algorithm-layout{
-  display:grid;
-  grid-template-columns:220px 1fr;
-  gap:14px;
-  align-items:start;
-}
-.algorithm-summary{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:7px;
-}
-.algo-stat{
-  background:#f7f9fc;
-  border:1px solid var(--line);
-  padding:9px;
-  min-width:0;
-}
-.algo-stat span{
-  display:block;
-  color:var(--muted);
-  font-size:10px;
-  margin-bottom:5px;
-}
-.algo-stat strong{
-  font-size:14px;
-  overflow-wrap:anywhere;
-}
-.algo-decision{
-  margin-top:8px;
-  background:var(--blue-light);
-  border-left:3px solid var(--blue);
-  padding:9px;
-  font-size:11px;
-  line-height:1.5;
-}
-.algo-controls{
-  display:flex;
-  gap:6px;
-  flex-wrap:wrap;
-  margin-top:9px;
-}
-.algo-controls button{
-  padding:8px 12px;
-}
-.algo-progress{
-  font-size:10px;
-  color:var(--muted);
-  margin-top:7px;
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  font-size:11px;
-}
-th,td{
-  padding:9px 7px;
-  border-bottom:1px solid var(--line);
-  text-align:left;
-}
-th{
-  background:#f7f9fc;
-  color:var(--muted);
-}
-.sim-layout{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 270px;
-  gap:13px;
-}
-.sim-stage{
-  height:470px;
-  position:relative;
-  overflow:hidden;
-  border:1px solid var(--line);
-  background:linear-gradient(#f5f9ff,#e9f0f8);
-}
-.stage-label{
-  position:absolute;
-  top:12px;
-  left:12px;
-  font-size:11px;
-  color:#718096;
-}
-.ground{
-  position:absolute;
-  bottom:0;
-  left:0;
-  height:30px;
-  width:100%;
-  background:#cbd5e1;
-  border-top:2px solid #aab7c8;
-}
-.rocket{
-  position:absolute;
-  width:34px;
-  height:100px;
-  left:50%;
-  bottom:30px;
-  transform:translateX(-50%);
-}
-.rocket-body{
-  position:absolute;
-  left:9px;
-  top:14px;
-  width:16px;
-  height:65px;
-  background:#dce5f2;
-  border:2px solid #52647d;
-  border-radius:8px 8px 3px 3px;
-}
-.rocket-tip{
-  position:absolute;
-  left:9px;
-  top:0;
-  width:0;
-  height:0;
-  border-left:8px solid transparent;
-  border-right:8px solid transparent;
-  border-bottom:16px solid #2563eb;
-}
-.fin-left,.fin-right{
-  position:absolute;
-  top:62px;
-  width:0;
-  height:0;
-  border-top:20px solid transparent;
-}
-.fin-left{
-  left:0;
-  border-right:10px solid #64748b;
-}
-.fin-right{
-  right:0;
-  border-left:10px solid #64748b;
-}
-.flame{
-  position:absolute;
-  left:12px;
-  top:78px;
-  width:10px;
-  height:22px;
-  background:#f59e0b;
-  clip-path:polygon(20% 0,80% 0,100% 100%,50% 75%,0 100%);
-}
-.sim-side{
-  background:white;
-  border:1px solid var(--line);
-  padding:13px;
-}
-.sim-side h3{margin:0 0 12px;font-size:14px}
-.sim-data{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px;
-}
-.sim-stat{
-  background:#f7f9fc;
-  padding:9px;
-  border:1px solid var(--line);
-}
-.sim-stat span{
-  display:block;
-  font-size:10px;
-  color:var(--muted);
-  margin-bottom:5px;
-}
-.sim-stat strong{
-  font-size:14px;
-  overflow-wrap:anywhere;
-}
-.sim-buttons{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:7px;
-  margin-top:12px;
-}
-.sim-buttons button{width:100%}
-.sim-buttons .wide{grid-column:span 2}
-.sim-status{
-  font-size:11px;
-  margin-top:10px;
-  padding:9px;
-  background:#f7f9fc;
-  border:1px solid var(--line);
-}
-.sim-note{
-  font-size:10px;
-  line-height:1.6;
-  color:var(--muted);
-  margin-top:10px;
-}
-.burn-bar{
-  height:7px;
-  background:#e7ebf1;
-  margin-top:7px;
-  overflow:hidden;
-}
-.burn-fill{
-  height:100%;
-  width:0;
-  background:var(--blue);
-}
-@media(max-width:850px){
-  .input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .algorithm-layout{grid-template-columns:1fr}
-  .sim-layout{grid-template-columns:1fr}
-  .sim-stage{height:410px}
-}
-@media(max-width:560px){
-  h1{font-size:19px}
-  .results-grid{grid-template-columns:1fr}
-  .two-col{grid-template-columns:1fr}
-  .escape-box{grid-template-columns:1fr 1fr}
-  .algorithm-summary{grid-template-columns:repeat(2,1fr)}
-  main{padding-left:3%;padding-right:3%}
-  .panel{padding:11px}
-  canvas{height:175px}
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Malgun Gothic",sans-serif;min-height:100vh}
+header{max-width:1180px;margin:auto;padding:28px 24px 18px}
+.eyebrow{font-size:11px;letter-spacing:2.4px;color:var(--blue);font-weight:800}
+h1{font-size:clamp(27px,4vw,42px);margin:8px 0 7px;letter-spacing:-1.2px}
+.sub{color:var(--muted);font-size:14px;line-height:1.65}
+nav{display:flex;gap:8px;max-width:1180px;margin:0 auto;padding:0 24px 18px}
+.navbtn{border:1px solid var(--line);background:#fff;color:#526174;padding:11px 16px;border-radius:0;font-weight:700;cursor:pointer}
+.navbtn.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+main{max-width:1180px;margin:auto;padding:0 24px 50px}
+.page{display:none}.page.active{display:block}
+.panel,.result,.chartbox,.step,.read{background:#fff;border:1px solid var(--line);border-radius:0;padding:17px;box-shadow:none}
+.section-title{font-size:17px;font-weight:800;margin:0 0 5px}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 17px}
+.inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+.field input,select{width:100%;background:#fff;color:var(--text);border:1px solid #cbd5e1;border-radius:0;padding:11px;font-size:15px;outline:none}
+.field input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px #2563eb20}
+.unit{font-size:10px;color:#7891ac;margin-top:5px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.btn{border:0;border-radius:0;padding:12px 17px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff}
+.btn.secondary{background:#fff;color:#334155;border:1px solid #cbd5e1}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:16px}
+.result{min-width:0}
+.result.recommended{border-color:#16845d;box-shadow:inset 0 0 0 1px #16845d}
+.tag{font-size:10px;letter-spacing:1px;color:var(--cyan);font-weight:900}
+.result h3{font-size:15px;margin:8px 0 13px}
+.big{font-size:clamp(21px,2.6vw,29px);font-weight:900;letter-spacing:-.8px}
+.small{font-size:12px;color:var(--muted);line-height:1.6;margin-top:7px}
+.metric{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e2e8f0;padding-top:9px;margin-top:10px;font-size:12px}
+.metric span:first-child{color:var(--muted)}
+.pick{margin-top:13px;width:100%;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;padding:9px;border-radius:0;cursor:pointer;font-weight:700}
+.pick.selected{background:#ecfdf5;color:#047857;border-color:#34d399}
+.notice{margin-top:14px;padding:12px 14px;border-radius:0;background:#f1f5f9;border:1px solid var(--line);color:#475569;font-size:12px;line-height:1.7}
+.notice.warn{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
+.chartbox{padding:15px}
+.chartbox h3{font-size:13px;margin:0 0 8px}
+.chartbox canvas{width:100%;height:220px;display:block;background:#fff}
+.algorithm{margin-top:15px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{background:#f8fafc;padding:11px;font-size:11px;color:var(--muted);line-height:1.5}
+.step b{display:block;color:var(--text);font-size:12px;margin-bottom:4px}
+.sim-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:15px}
+.stage{position:relative;overflow:hidden;min-height:500px;border:1px solid #29435e;background:linear-gradient(#10243b 0%,#1d4565 65%,#286b79 100%)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 16%,#fff 55%,transparent 60%),radial-gradient(1px 1px at 30% 28%,#fff 55%,transparent 60%),radial-gradient(2px 2px at 70% 12%,#fff 55%,transparent 60%),radial-gradient(1px 1px at 83% 34%,#fff 55%,transparent 60%),radial-gradient(1px 1px at 54% 42%,#fff 55%,transparent 60%),radial-gradient(2px 2px at 91% 18%,#fff 55%,transparent 60%);opacity:.75}
+.planet{position:absolute;width:145%;height:230px;left:-22%;bottom:-150px;border-radius:50%;background:radial-gradient(ellipse at 50% 0%,#5cba92,#236b61 45%,#123d49 75%);box-shadow:0 -12px 35px #64d6b755}
+.atmo{position:absolute;left:-20%;bottom:62px;width:140%;height:120px;border-top:3px solid #73c9ff66;border-radius:50%;filter:blur(3px)}
+.rocket{position:absolute;left:50%;bottom:105px;width:62px;height:170px;transform:translateX(-50%);z-index:3}
+.rocket svg{width:100%;height:100%;filter:drop-shadow(0 8px 9px #0008)}
+.flame{position:absolute;left:50%;top:154px;transform:translateX(-50%);width:24px;height:90px;background:linear-gradient(#fff9a8,#ffb13d 35%,#ff6138 70%,transparent);clip-path:polygon(25% 0,75% 0,100% 55%,50% 100%,0 55%);opacity:0}
+.sim-overlay{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;gap:8px;z-index:5;align-items:flex-start}
+.pill{background:#10243be8;border:1px solid #8ba2b9;padding:8px 10px;font-size:11px;color:#fff}
+.flight-hud{margin-left:auto;width:min(250px,52%);display:grid;grid-template-columns:1fr 1fr;gap:6px;position:relative;z-index:6}
+.hud-cell{background:#ffffffed;border:1px solid #d5dde7;padding:8px 9px;min-width:0;color:#182230}
+.hud-cell small{display:block;font-size:10px;color:#64748b;margin-bottom:4px}
+.hud-cell strong{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.sim-side{display:flex;flex-direction:column;gap:12px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.read{padding:12px}
+.read small{color:var(--muted);font-size:11px}
+.read strong{display:block;font-size:19px;margin-top:5px}
+.progress{height:9px;background:#e2e8f0;overflow:hidden;margin-top:9px}
+.progress i{display:block;height:100%;width:100%;background:#2563eb;transition:width .15s}
+footer{max-width:1180px;margin:auto;padding:0 24px 30px;color:#64748b;font-size:11px;line-height:1.7}
+@media(max-width:800px){.cards{grid-template-columns:1fr}.inputs{grid-template-columns:repeat(2,1fr)}.charts,.sim-layout{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}.stage{min-height:430px}}
+@media(max-width:480px){header{padding:22px 16px 14px}nav{padding:0 16px 15px}main{padding:0 16px 35px}.inputs{grid-template-columns:1fr 1fr}.panel{padding:15px}.stage{min-height:390px}.rocket{bottom:90px}.sim-overlay{left:8px;right:8px;top:8px}.flight-hud{width:58%;gap:4px}.hud-cell{padding:6px}.hud-cell strong{font-size:12px}.pill{font-size:9px;padding:6px}}
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="header-inner">
-    <div class="brand">ROCKET ENGINEERING / OPTIMIZATION</div>
-    <h1>로켓 연료 질량 최적화 분석실</h1>
-    <div class="subtitle">로켓 방정식과 이분 탐색 알고리즘을 활용한 발사 비용 및 성능 분석</div>
-  </div>
+  <div class="eyebrow">PHYSICS × COMPUTER SCIENCE</div>
+  <h1>ROCKET FUEL OPTIMIZER</h1>
+  <div class="sub">탈출 속도를 만족하는 연료 질량을 탐색하고, 비용과 성능을 비교하는 로켓 최적화 실험실</div>
 </header>
-
 <nav>
-  <div class="nav-inner">
-    <button class="nav-btn active" data-page="analysis">최적화 분석실</button>
-    <button class="nav-btn" data-page="simulation">발사 시뮬레이션</button>
-  </div>
+  <button class="navbtn active" data-page="analysis">01 · 최적화 분석실</button>
+  <button class="navbtn" data-page="launch">02 · 발사 시뮬레이터</button>
 </nav>
-
 <main>
-
-<!-- 분석실 -->
 <section id="analysis" class="page active">
-
   <div class="panel">
-    <h2>01. 기본 로켓 및 천체 조건</h2>
-    <p class="desc">로켓의 질량과 엔진 성능, 발사 천체의 조건을 입력한다.</p>
-
-    <div class="input-grid">
-      <div class="field">
-        <label for="dryMass">로켓 건조 질량 (kg)</label>
-        <input id="dryMass" type="number" min="0.1" value="1000">
-        <div class="unit">연료를 제외한 로켓 질량</div>
-      </div>
-      <div class="field">
-        <label for="maxFuel">최대 연료 적재량 (kg)</label>
-        <input id="maxFuel" type="number" min="0.1" value="5000">
-        <div class="unit">최대 적재 가능한 연료</div>
-      </div>
-      <div class="field">
-        <label for="exhaustVelocity">유효 배기 속도 (m/s)</label>
-        <input id="exhaustVelocity" type="number" min="0.1" value="3500">
-        <div class="unit">엔진의 유효 배기 속도</div>
-      </div>
-      <div class="field">
-        <label for="fuelPrice">연료 단가 (원/kg)</label>
-        <input id="fuelPrice" type="number" min="0" value="10000">
-        <div class="unit">연료 1kg당 비용</div>
-      </div>
-      <div class="field">
-        <label for="fixedCost">기본 발사 비용 (원)</label>
-        <input id="fixedCost" type="number" min="0" value="10000000">
-        <div class="unit">연료와 관계없는 기본 비용</div>
-      </div>
-      <div class="field">
-        <label for="planetMass">천체 질량 (kg)</label>
-        <input id="planetMass" type="number" min="0.1" value="5.972e24">
-        <div class="unit">중력 계산에 사용</div>
-      </div>
-      <div class="field">
-        <label for="planetRadius">천체 반지름 (m)</label>
-        <input id="planetRadius" type="number" min="0.1" value="6371000">
-        <div class="unit">천체 중심부터 표면까지</div>
-      </div>
-      <div class="field">
-        <label for="gravityConstant">중력 상수 G</label>
-        <input id="gravityConstant" type="number" min="0.0000000001" step="any" value="6.6743e-11">
-        <div class="unit">6.6743 × 10⁻¹¹</div>
-      </div>
+    <h2 class="section-title">기본 조건 설정</h2>
+    <p class="hint">값을 입력한 뒤 최적화 실행을 누르세요. 기본값은 지구 탈출을 가정한 예시 조건입니다.</p>
+    <div class="inputs">
+      <div class="field"><label>연료 제외 로켓 질량</label><input id="dry" type="number" min="1" step="100" value="1000"><div class="unit">kg</div></div>
+      <div class="field"><label>배기가스 분사 속도</label><input id="ve" type="number" min="1" step="100" value="9000"><div class="unit">m/s</div></div>
+      <div class="field"><label>연료 1kg당 가격</label><input id="fuelPrice" type="number" min="0" step="1000" value="10000"><div class="unit">원/kg</div></div>
+      <div class="field"><label>기본 발사비용</label><input id="fixed" type="number" min="0" step="1000000" value="10000000"><div class="unit">원 · 연료와 무관한 고정비</div></div>
+      <div class="field"><label>최대 연료 적재량</label><input id="maxFuel" type="number" min="1" step="100" value="5000"><div class="unit">kg</div></div>
+      <div class="field"><label>발사 천체 선택</label><select id="planetSelect"><option value="earth" selected>지구</option><option value="moon">달</option><option value="mercury">수성</option><option value="venus">금성</option><option value="mars">화성</option><option value="jupiter">목성</option><option value="saturn">토성</option></select><div class="unit">천체의 질량과 평균 반지름 자동 적용</div></div>
     </div>
-
-    <button class="primary run-btn" id="runOptimization">최적화 실행</button>
-    <div class="message" id="errorMessage" role="alert"></div>
+    <div class="actions"><button class="btn" id="calculate">최적화 실행</button><button class="btn secondary" id="reset">기본값 복원</button></div>
   </div>
-
-  <div id="resultsArea" style="display:none">
-
-    <div class="panel">
-      <h2>02. 탈출 속도 자동 계산</h2>
-      <div class="escape-box">
-        <div class="escape-item">
-          <span>천체 표면 중력 가속도</span>
-          <strong id="surfaceGravity">-</strong>
-        </div>
-        <div class="escape-item">
-          <span>탈출 속도</span>
-          <strong id="escapeVelocity">-</strong>
-        </div>
-        <div class="escape-item">
-          <span>계산 기준</span>
-          <strong style="font-size:13px">천체 표면</strong>
-        </div>
+  <div id="results" style="display:none">
+    <div class="cards">
+      <article class="result" id="costCard"><div class="tag">COST MINIMUM</div><h3>비용 최소 질량</h3><div class="big" id="costMass">—</div><div class="small" id="costDesc">탈출 조건을 만족하는 가장 적은 연료</div><div class="metric"><span>총 비용</span><b id="costTotal">—</b></div><div class="metric"><span>속도 변화량</span><b id="costDv">—</b></div><button class="pick" data-choice="cost">이 질량으로 발사 선택</button></article>
+      <article class="result" id="perfCard"><div class="tag">PERFORMANCE MAX</div><h3>성능 최대 질량</h3><div class="big" id="perfMass">—</div><div class="small">최대 적재량을 모두 사용하는 조건</div><div class="metric"><span>총 비용</span><b id="perfTotal">—</b></div><div class="metric"><span>속도 변화량</span><b id="perfDv">—</b></div><button class="pick" data-choice="perf">이 질량으로 발사 선택</button></article>
+      <article class="result recommended" id="balancedCard"><div class="tag">COST / PERFORMANCE</div><h3>비용 대비 성능 최적 질량</h3><div class="big" id="balancedMass">—</div><div class="small">탈출 가능 범위에서 속도 변화량 ÷ 총 비용 최대</div><div class="metric"><span>총 비용</span><b id="balancedTotal">—</b></div><div class="metric"><span>속도 변화량</span><b id="balancedDv">—</b></div><button class="pick selected" data-choice="balanced">이 질량으로 발사 선택</button></article>
+    </div>
+    <div class="notice" id="summary"></div>
+    <div class="charts">
+      <div class="chartbox"><h3>연료 질량에 따른 속도 변화량</h3><canvas id="dvChart" width="600" height="260"></canvas></div>
+      <div class="chartbox"><h3>연료 질량에 따른 총 발사비용</h3><canvas id="costChart" width="600" height="260"></canvas></div>
+    </div>
+    <div class="panel algorithm">
+      <h2 class="section-title">이분 탐색 알고리즘 기록</h2>
+      <p class="hint">최소 연료 질량은 탈출 조건을 만족하는 경계값을, 균형 질량은 비용 대비 성능 함수의 최대점을 탐색합니다.</p>
+      <div class="steps">
+        <div class="step"><b>① 탐색 범위 설정</b><span id="logRange">—</span></div>
+        <div class="step"><b>② 탈출 조건 탐색</b><span id="logMin">—</span></div>
+        <div class="step"><b>③ 효율 최대점 탐색</b><span id="logOpt">—</span></div>
+        <div class="step"><b>④ 성능 최대 조건</b><span id="logMax">—</span></div>
       </div>
     </div>
-
-    <div class="panel">
-      <h2>03. 최적화 분석 결과</h2>
-      <p class="desc">서로 다른 세 가지 기준으로 연료 질량을 계산한다.</p>
-
-      <div class="results-grid">
-        <div class="result-card green">
-          <div class="result-tag">비용 최소화</div>
-          <div class="result-number" id="minFuelResult">-</div>
-          <div class="result-detail" id="minFuelDetail"></div>
-        </div>
-        <div class="result-card gray">
-          <div class="result-tag">성능 최대화</div>
-          <div class="result-number" id="maxFuelResult">-</div>
-          <div class="result-detail" id="maxFuelDetail"></div>
-        </div>
-        <div class="result-card blue">
-          <div class="result-tag">비용 대비 성능 최적화</div>
-          <div class="result-number" id="balancedFuelResult">-</div>
-          <div class="result-detail" id="balancedFuelDetail"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2>04. 성능 및 비용 그래프</h2>
-      <div class="two-col">
-        <div>
-          <h3>연료 질량에 따른 속도 변화량</h3>
-          <canvas id="velocityChart" width="600" height="230"></canvas>
-          <div class="legend">
-            <span><i style="background:#2563eb"></i>속도 변화량</span>
-            <span><i style="background:#16845b"></i>탈출 속도</span>
-          </div>
-        </div>
-        <div>
-          <h3>연료 질량에 따른 발사 비용</h3>
-          <canvas id="costChart" width="600" height="230"></canvas>
-          <div class="legend">
-            <span><i style="background:#2563eb"></i>발사 비용</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2>05. 이분 탐색 알고리즘</h2>
-      <p class="desc">반복별 긴 설명 대신 탐색 범위와 판단 결과만 간결하게 표시한다.</p>
-
-      <div class="algorithm-layout">
-        <div class="field">
-          <label for="algorithmType">탐색 대상</label>
-          <select id="algorithmType">
-            <option value="minimum">최소 연료 질량</option>
-            <option value="balanced">비용 대비 성능 최적 질량</option>
-          </select>
-          <div class="algo-decision" id="algorithmDescription">
-            중간값을 계산하고 탈출 속도 조건을 만족하는지 판단한다.
-          </div>
-        </div>
-
-        <div>
-          <div class="algorithm-summary">
-            <div class="algo-stat">
-              <span>현재 하한</span>
-              <strong id="algoLow">-</strong>
-            </div>
-            <div class="algo-stat">
-              <span>현재 상한</span>
-              <strong id="algoHigh">-</strong>
-            </div>
-            <div class="algo-stat">
-              <span>중간값</span>
-              <strong id="algoMid">-</strong>
-            </div>
-            <div class="algo-stat">
-              <span>반복 횟수</span>
-              <strong id="algoCount">0</strong>
-            </div>
-          </div>
-
-          <div class="algo-decision" id="algoDecision">
-            최적화 실행 후 탐색 과정을 확인할 수 있다.
-          </div>
-
-          <div class="algo-controls">
-            <button class="secondary" id="algoReset">처음</button>
-            <button class="secondary" id="algoPrev">이전</button>
-            <button class="primary" id="algoNext">다음 단계</button>
-            <button class="secondary" id="algoAuto">자동 실행</button>
-          </div>
-          <div class="algo-progress" id="algoProgress"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2>06. 결과 비교 및 발사 조건 선택</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>최적화 기준</th>
-            <th>연료 질량</th>
-            <th>속도 변화량</th>
-            <th>예상 비용</th>
-          </tr>
-        </thead>
-        <tbody id="comparisonTable"></tbody>
-      </table>
-
-      <div class="field" style="max-width:350px;margin-top:13px">
-        <label for="simulationChoice">발사 시뮬레이션에 적용할 결과</label>
-        <select id="simulationChoice">
-          <option value="minimum">비용 최소화 결과</option>
-          <option value="maximum">성능 최대화 결과</option>
-          <option value="balanced">비용 대비 성능 최적화 결과</option>
-        </select>
-      </div>
-      <button class="primary run-btn" id="goSimulation">선택한 조건으로 발사 시뮬레이션</button>
-    </div>
-
   </div>
+  <div id="error" class="notice warn" style="display:none"></div>
 </section>
 
-<!-- 발사 시뮬레이션 -->
-<section id="simulation" class="page">
-  <div class="panel">
-    <h2>발사 시뮬레이션</h2>
-    <p class="desc">연료 소모에 따른 로켓 질량과 속도 변화량을 실시간으로 확인한다.</p>
-
-    <div class="sim-layout">
-
-      <div class="sim-stage" id="simStage">
-        <div class="stage-label">ROCKET LAUNCH SIMULATION</div>
-        <div class="rocket" id="rocket">
-          <div class="rocket-tip"></div>
-          <div class="rocket-body"></div>
-          <div class="fin-left"></div>
-          <div class="fin-right"></div>
-          <div class="flame" id="flame"></div>
+<section id="launch" class="page">
+  <div class="panel" style="margin-bottom:14px">
+    <h2 class="section-title">단일 로켓 발사 시연</h2>
+    <p class="hint">분석실에서 선택한 연료 질량을 불러옵니다. 다른 질량을 직접 입력해 시연할 수도 있습니다.</p>
+    <div class="inputs">
+      <div class="field"><label>발사에 사용할 연료 질량</label><input id="launchFuel" type="number" min="0" step="1" value="0"><div class="unit">kg</div></div>
+      <div class="field"><label>선택한 조건</label><select id="launchChoice"><option value="balanced">비용 대비 성능 최적</option><option value="cost">비용 최소</option><option value="perf">성능 최대</option><option value="custom">직접 입력</option></select><div class="unit">분석 결과 또는 직접 입력</div></div>
+      <div class="field"><label>시뮬레이션 속도</label><select id="simSpeed"><option value="1">보통</option><option value="2">2배</option><option value="4">4배</option></select><div class="unit">연료 소모 애니메이션 속도</div></div>
+    </div>
+  </div>
+  <div class="sim-layout">
+    <div class="stage" id="stage">
+      <div class="stars"></div><div class="atmo"></div><div class="planet"></div>
+      <div class="sim-overlay">
+        <div class="pill" id="flightState">READY · 발사 대기</div>
+        <div class="flight-hud">
+          <div class="hud-cell"><small>고도 (시각화)</small><strong id="hudAltitude">0.0 km</strong></div>
+          <div class="hud-cell"><small>누적 Δv</small><strong id="hudSpeed">0 m/s</strong></div>
+          <div class="hud-cell"><small>잔여 연료</small><strong id="hudFuel">— kg</strong></div>
+          <div class="hud-cell"><small>경과 시간</small><strong id="hudTime">0.0 s</strong></div>
         </div>
-        <div class="ground"></div>
       </div>
-
-      <div class="sim-side">
-        <h3>발사 데이터</h3>
-
-        <div class="sim-data">
-          <div class="sim-stat">
-            <span>초기 연료량</span>
-            <strong id="simInitialFuel">-</strong>
-          </div>
-          <div class="sim-stat">
-            <span>남은 연료량</span>
-            <strong id="simRemainingFuel">-</strong>
-          </div>
-          <div class="sim-stat">
-            <span>현재 로켓 질량</span>
-            <strong id="simMass">-</strong>
-          </div>
-          <div class="sim-stat">
-            <span>속도 변화량</span>
-            <strong id="simVelocity">-</strong>
-          </div>
-          <div class="sim-stat">
-            <span>연료 소모율</span>
-            <strong id="simBurn">0%</strong>
-          </div>
-          <div class="sim-stat">
-            <span>예상 비용</span>
-            <strong id="simCost">-</strong>
-          </div>
-        </div>
-
-        <div class="burn-bar">
-          <div class="burn-fill" id="burnFill"></div>
-        </div>
-
-        <div class="sim-status" id="simStatus">발사 대기 중</div>
-
-        <div class="sim-buttons">
-          <button class="primary wide" id="startSimulation">발사 시작</button>
-          <button class="secondary" id="pauseSimulation">일시정지</button>
-          <button class="secondary" id="resumeSimulation">이어하기</button>
-          <button class="secondary wide" id="restartSimulation">처음부터 재시작</button>
-        </div>
-
-        <p class="sim-note">
-          연료는 일정한 비율로 소모되는 것으로 가정한다.
-          남은 연료량에 따른 로켓 질량과 로켓 방정식의 속도 변화량을 계산한다.
-        </p>
+      <div class="rocket" id="rocket">
+        <div class="flame" id="flame"></div>
+        <svg viewBox="0 0 100 260" aria-label="단일 로켓 그림">
+          <defs><linearGradient id="body" x1="0" x2="1"><stop stop-color="#a8c6d8"/><stop offset=".48" stop-color="#f4f8fb"/><stop offset="1" stop-color="#7896ad"/></linearGradient></defs>
+          <path d="M50 5 C23 34 23 72 25 113 L25 205 Q50 224 75 205 L75 113 C77 72 77 34 50 5Z" fill="url(#body)" stroke="#d9e8f2" stroke-width="2"/>
+          <path d="M25 155 L5 208 L28 195Z" fill="#e65d58"/><path d="M75 155 L95 208 L72 195Z" fill="#e65d58"/>
+          <path d="M25 184 L12 231 L36 211Z" fill="#b83f42"/><path d="M75 184 L88 231 L64 211Z" fill="#b83f42"/>
+          <path d="M50 5 C37 22 32 39 30 58 L70 58 C68 39 63 22 50 5Z" fill="#e45b50"/>
+          <circle cx="50" cy="103" r="13" fill="#1c5879" stroke="#d7edf9" stroke-width="4"/><circle cx="50" cy="103" r="6" fill="#69c7e9"/>
+          <path d="M35 143 H65" stroke="#a6bac8" stroke-width="4"/><path d="M35 165 H65" stroke="#a6bac8" stroke-width="4"/>
+          <rect x="42" y="204" width="16" height="14" rx="3" fill="#5b6d7b"/>
+        </svg>
       </div>
-
+    </div>
+    <div class="sim-side">
+      <div class="panel">
+        <h3 class="section-title">비행 데이터</h3>
+        <div class="readout">
+          <div class="read"><small>현재 속도 변화량</small><strong id="simDv">0 m/s</strong></div>
+          <div class="read"><small>연료 잔량</small><strong id="simFuel">— kg</strong></div>
+          <div class="read"><small>초기 연료량</small><strong id="simInitial">— kg</strong></div>
+          <div class="read"><small>총 비용</small><strong id="simCost">—</strong></div>
+        </div>
+        <div class="small">연료 소모 진행률</div><div class="progress"><i id="fuelBar"></i></div>
+        <div class="notice" id="simResult">발사 버튼을 눌러 시뮬레이션을 시작하세요.</div>
+        <div class="actions"><button class="btn" id="launchBtn">발사!</button><button class="btn secondary" id="pauseBtn" disabled>일시정지</button><button class="btn secondary" id="restartBtn">초기화</button></div>
+      </div>
+      <div class="panel">
+        <h3 class="section-title">시연 모델 안내</h3>
+        <p class="hint" style="margin:8px 0 0">로켓이 상승하는 모습과 연료 소모를 시각화합니다. 속도 변화량은 연료 잔량에 따른 이상적인 로켓 방정식으로 계산합니다. 화면의 고도는 상승 애니메이션에 맞춘 시각화 값이며 실제 비행 고도는 아닙니다. 누적 Δv는 이상적인 로켓 방정식으로 계산합니다.</p>
+      </div>
     </div>
   </div>
 </section>
-
 </main>
-
+<footer>교육용 이상 모델 · 공기 저항, 중력 손실, 구조물 변화, 엔진 성능 한계는 기본 계산에서 제외됩니다. 실제 발사 설계나 실제 발사비용을 예측하는 도구가 아닙니다.</footer>
 <script>
-"use strict";
-
-/* ==============================
-   기본 데이터
-============================== */
-
-const $ = id => document.getElementById(id);
-
-let model = null;
-let results = null;
-
-let algorithmRecords = {
-  minimum:[],
-  balanced:[]
+const G=6.67430e-11;
+const PLANETS={
+ earth:{name:'지구',mass:5.972e24,radius:6371000},
+ moon:{name:'달',mass:7.342e22,radius:1737400},
+ mercury:{name:'수성',mass:3.3011e23,radius:2439700},
+ venus:{name:'금성',mass:4.8675e24,radius:6051800},
+ mars:{name:'화성',mass:6.4171e23,radius:3389500},
+ jupiter:{name:'목성',mass:1.8982e27,radius:69911000},
+ saturn:{name:'토성',mass:5.6834e26,radius:58232000}
 };
-
-let algorithmPosition = 0;
-let autoTimer = null;
-
-let sim = {
-  status:"idle",
-  elapsed:0,
-  lastTime:null,
-  duration:8000,
-  initialFuel:0,
-  remainingFuel:0,
-  currentVelocity:0,
-  frame:null
-};
-
-const number = (v,d=2) =>
-  Number(v).toLocaleString("ko-KR",{
-    maximumFractionDigits:d
-  });
-
-const won = v =>
-  Math.round(v).toLocaleString("ko-KR")+"원";
-
-function error(message){
-  const el=$("errorMessage");
-  el.textContent=message;
-  el.style.display="block";
+let model=null, chosen='balanced', anim=null, running=false, elapsed=0, duration=12, lastFrame=0;
+const $=id=>document.getElementById(id);
+function fmt(n,d=2){if(!Number.isFinite(n))return '—';return n.toLocaleString('ko-KR',{maximumFractionDigits:d});}
+function won(n){return n.toLocaleString('ko-KR',{maximumFractionDigits:0})+'원';}
+function read(){
+ const body=PLANETS[$('planetSelect').value];
+ if(!body)throw Error('천체를 선택해 주세요.');
+ const v={dry:+$('dry').value,ve:+$('ve').value,price:+$('fuelPrice').value,fixed:+$('fixed').value,max:+$('maxFuel').value,M:body.mass,R:body.radius,planetName:body.name};
+ if(Object.values(v).some(x=>typeof x==='number'&&(!Number.isFinite(x)||x<0))||v.dry<=0||v.ve<=0||v.max<=0)throw Error('입력값을 확인해 주세요. 질량과 분사 속도는 0보다 커야 합니다.');
+ return v;
 }
-
-function clearError(){
-  $("errorMessage").textContent="";
-  $("errorMessage").style.display="none";
+function dv(x,v){return v.ve*Math.log((v.dry+x)/v.dry);}
+function cost(x,v){return v.fixed+v.price*x;}
+function bisectMin(v,target){
+ let lo=0,hi=v.max;
+ if(dv(hi,v)<target)return null;
+ for(let i=0;i<90;i++){let mid=(lo+hi)/2;if(dv(mid,v)>=target)hi=mid;else lo=mid;}
+ return {x:hi,it:90};
 }
-
-/* ==============================
-   입력값 확인
-============================== */
-
-function getInputs(){
-  const m={
-    dry:Number($("dryMass").value),
-    maxFuel:Number($("maxFuel").value),
-    ve:Number($("exhaustVelocity").value),
-    price:Number($("fuelPrice").value),
-    fixed:Number($("fixedCost").value),
-    planetMass:Number($("planetMass").value),
-    radius:Number($("planetRadius").value),
-    G:Number($("gravityConstant").value)
-  };
-
-  for(const v of Object.values(m)){
-    if(!Number.isFinite(v)){
-      throw new Error("모든 입력값을 올바르게 입력해 주세요.");
-    }
-  }
-
-  if(m.dry<=0 || m.maxFuel<=0 || m.ve<=0 ||
-     m.planetMass<=0 || m.radius<=0 || m.G<=0){
-    throw new Error("질량, 속도, 반지름 및 중력 상수는 0보다 커야 합니다.");
-  }
-
-  if(m.price<0 || m.fixed<0){
-    throw new Error("비용은 음수가 될 수 없습니다.");
-  }
-
-  if(m.fixed===0 && m.price===0){
-    throw new Error("기본 비용과 연료 단가 중 하나는 0보다 커야 합니다.");
-  }
-
-  return m;
+function efficiencyDerivative(x,v){
+ const c=cost(x,v);
+ return c/(v.dry+x)-v.price*Math.log((v.dry+x)/v.dry);
 }
-
-/* ==============================
-   물리 계산
-============================== */
-
-// 이상적인 로켓 방정식
-function deltaV(fuel,m){
-  return m.ve*Math.log((m.dry+fuel)/m.dry);
+function bisectBalanced(v,lo,hi){
+ let a=efficiencyDerivative(lo,v),b=efficiencyDerivative(hi,v);
+ if(a<=0)return {x:lo,it:0,edge:'하한 경계가 최적'};
+ if(b>=0)return {x:hi,it:0,edge:'상한 경계가 최적'};
+ let count=0;
+ for(;count<90;count++){let mid=(lo+hi)/2;if(efficiencyDerivative(mid,v)>0)lo=mid;else hi=mid;}
+ return {x:(lo+hi)/2,it:count,edge:''};
 }
-
-// 천체 표면에서의 탈출 속도
-function escapeVelocity(m){
-  return Math.sqrt(2*m.G*m.planetMass/m.radius);
-}
-
-// 표면 중력 가속도
-function surfaceGravity(m){
-  return m.G*m.planetMass/(m.radius*m.radius);
-}
-
-// 비용
-function cost(fuel,m){
-  return m.fixed+fuel*m.price;
-}
-
-/* ==============================
-   이분 탐색
-   1. 최소 연료 질량
-============================== */
-
-function findMinimumFuel(m,target){
-  let low=0;
-  let high=m.maxFuel;
-  const records=[];
-  const tolerance=Math.max(1e-7,m.maxFuel*1e-9);
-
-  if(deltaV(high,m)<target){
-    return {found:false,value:null,records};
-  }
-
-  let count=0;
-
-  while(high-low>tolerance && count<150){
-    const mid=(low+high)/2;
-    const velocity=deltaV(mid,m);
-    const passed=velocity>=target;
-
-    records.push({
-      low,high,mid,count:count+1,
-      decision:passed
-        ?"목표 속도를 만족하므로 상한을 낮춘다."
-        :"목표 속도에 미달하므로 하한을 높인다.",
-      label:passed?"조건 만족":"조건 미달"
-    });
-
-    if(passed)high=mid;
-    else low=mid;
-
-    count++;
-  }
-
-  return {
-    found:true,
-    value:high,
-    records
-  };
-}
-
-/* ==============================
-   이분 탐색
-   2. 비용 대비 성능 최적 질량
-
-   효율 = Δv / 비용
-
-   미분값의 부호를 이용해
-   효율이 증가하는 구간과 감소하는 구간을 판단
-============================== */
-
-function efficiencyDerivative(x,m){
-  return cost(x,m)/(m.dry+x)
-    -m.price*Math.log((m.dry+x)/m.dry);
-}
-
-function findBalancedFuel(m){
-  let low=0;
-  let high=m.maxFuel;
-  const records=[];
-  const tolerance=Math.max(1e-7,m.maxFuel*1e-9);
-
-  const start=efficiencyDerivative(0,m);
-  const end=efficiencyDerivative(high,m);
-
-  if(start<=0){
-    return {value:0,records};
-  }
-
-  if(end>=0){
-    return {value:high,records};
-  }
-
-  let count=0;
-
-  while(high-low>tolerance && count<150){
-    const mid=(low+high)/2;
-    const sign=efficiencyDerivative(mid,m);
-    const increasing=sign>0;
-
-    records.push({
-      low,high,mid,count:count+1,
-      decision:increasing
-        ?"효율이 증가하므로 하한을 높인다."
-        :"효율이 감소하므로 상한을 낮춘다.",
-      label:increasing?"효율 증가":"효율 감소"
-    });
-
-    if(increasing)low=mid;
-    else high=mid;
-
-    count++;
-  }
-
-  return {
-    value:(low+high)/2,
-    records
-  };
-}
-
-/* ==============================
-   최적화 실행
-============================== */
-
 function calculate(){
-  clearError();
-
-  try{
-    const m=getInputs();
-    const target=escapeVelocity(m);
-
-    const minResult=findMinimumFuel(m,target);
-
-    if(!minResult.found){
-      throw new Error(
-        "최대 연료 적재량으로도 탈출 속도에 도달할 수 없습니다. 배기 속도 또는 최대 연료 적재량을 조정해 주세요."
-      );
-    }
-
-    const balancedResult=findBalancedFuel(m);
-
-    // Δv는 연료량에 따라 계속 증가하므로
-    // 성능 최대 질량은 최대 적재량이다.
-    const maxFuel=m.maxFuel;
-
-    model=m;
-
-    results={
-      target,
-      minimum:minResult.value,
-      maximum:maxFuel,
-      balanced:balancedResult.value
-    };
-
-    algorithmRecords.minimum=minResult.records;
-    algorithmRecords.balanced=balancedResult.records;
-
-    displayResults();
-    drawCharts();
-    displayComparison();
-
-    $("resultsArea").style.display="block";
-
-    resetAlgorithm();
-
-    $("resultsArea").scrollIntoView({
-      behavior:"smooth",
-      block:"start"
-    });
-
-  }catch(e){
-    error(e.message||"계산 중 오류가 발생했습니다.");
-    console.error(e);
-  }
+ $('error').style.display='none';
+ try{
+  const v=read(),escape=Math.sqrt(2*G*v.M/v.R),min=bisectMin(v,escape);
+  if(!min){$('results').style.display='none';$('error').style.display='block';$('error').textContent='현재 최대 연료 적재량으로는 탈출 속도 조건을 만족할 수 없습니다. 최대 연료량을 늘리거나 로켓 조건을 변경해 주세요.';model=null;return;}
+  const balanced=bisectBalanced(v,min.x,v.max),perf=v.max;
+  model={v,escape,min:min.x,balanced:balanced.x,perf};
+  $('results').style.display='block';
+  const set=(id,val)=>$(id).textContent=val;
+  set('costMass',fmt(min.x)+' kg');set('costTotal',won(cost(min.x,v)));set('costDv',fmt(dv(min.x,v),1)+' m/s');
+  set('perfMass',fmt(perf)+' kg');set('perfTotal',won(cost(perf,v)));set('perfDv',fmt(dv(perf,v),1)+' m/s');
+  set('balancedMass',fmt(balanced.x)+' kg');set('balancedTotal',won(cost(balanced.x,v)));set('balancedDv',fmt(dv(balanced.x,v),1)+' m/s');
+  set('summary',`${v.planetName} 기준 · 필요 탈출 속도: ${fmt(escape,1)} m/s · 최소 연료: ${fmt(min.x)} kg · 균형 효율: ${fmt(dv(balanced.x,v)/cost(balanced.x,v)*1e9,4)} m/s / 10억 원. 비용 최소 질량과 균형 질량이 같거나 가까울 수 있습니다.`);
+  set('logRange',`0 ~ ${fmt(v.max)} kg 범위 설정`);
+  set('logMin',`탈출 속도 ${fmt(escape,1)} m/s를 만족하는 최소 경계 탐색 (90회)`);
+  set('logOpt',`효율 함수의 도함수 부호가 바뀌는 지점 탐색 (${balanced.it}회) ${balanced.edge||''}`);
+  set('logMax',`최대 적재량 ${fmt(perf)} kg에서 속도 변화량 최대`);
+  drawCharts();
+  selectChoice('balanced');
+ }catch(e){$('results').style.display='none';$('error').style.display='block';$('error').textContent=e.message;}
 }
-
-/* ==============================
-   결과 출력
-============================== */
-
-function displayResults(){
-  const m=model;
-  const r=results;
-
-  $("surfaceGravity").textContent=
-    number(surfaceGravity(m),3)+" m/s²";
-
-  $("escapeVelocity").textContent=
-    number(r.target,2)+" m/s";
-
-  $("minFuelResult").textContent=
-    number(r.minimum)+" kg";
-
-  $("minFuelDetail").textContent=
-    "속도 변화량 "+number(deltaV(r.minimum,m))+
-    " m/s · 비용 "+won(cost(r.minimum,m));
-
-  $("maxFuelResult").textContent=
-    number(r.maximum)+" kg";
-
-  $("maxFuelDetail").textContent=
-    "속도 변화량 "+number(deltaV(r.maximum,m))+
-    " m/s · 비용 "+won(cost(r.maximum,m));
-
-  $("balancedFuelResult").textContent=
-    number(r.balanced)+" kg";
-
-  $("balancedFuelDetail").textContent=
-    "속도 변화량 "+number(deltaV(r.balanced,m))+
-    " m/s · 비용 "+won(cost(r.balanced,m));
+function drawChart(canvasId,series,threshold=null){
+ const c=$(canvasId),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ const pad={l:58,r:15,t:15,b:38},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+ const vals=series.flatMap(s=>s.data.map(p=>p.y));if(threshold!==null)vals.push(threshold);
+ let ymax=Math.max(...vals)*1.12||1;
+ ctx.strokeStyle='#d8dee6';ctx.lineWidth=1;ctx.fillStyle='#64748b';ctx.font='11px sans-serif';
+ for(let i=0;i<=4;i++){let y=pad.t+ph*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(fmt(ymax*(1-i/4),0),5,y+4);}
+ ctx.fillText('연료 질량 (kg)',w/2-35,h-8);
+ series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=3;ctx.beginPath();s.data.forEach((p,i)=>{let x=pad.l+pw*p.x/(model.v.max||1),y=pad.t+ph*(1-p.y/ymax);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();});
+ if(threshold!==null){let y=pad.t+ph*(1-threshold/ymax);ctx.setLineDash([7,5]);ctx.strokeStyle='#b7791f';ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#b7791f';ctx.fillText('탈출 속도',w-90,y-7);}
 }
-
-function displayComparison(){
-  const rows=[
-    ["비용 최소화",results.minimum],
-    ["성능 최대화",results.maximum],
-    ["비용 대비 성능 최적화",results.balanced]
-  ];
-
-  $("comparisonTable").innerHTML=rows.map(([name,fuel])=>`
-    <tr>
-      <td>${name}</td>
-      <td>${number(fuel)} kg</td>
-      <td>${number(deltaV(fuel,model))} m/s</td>
-      <td>${won(cost(fuel,model))}</td>
-    </tr>
-  `).join("");
-}
-
-/* ==============================
-   그래프
-============================== */
-
-function drawChart(id,points,target=null){
-  const canvas=$(id);
-  const ctx=canvas.getContext("2d");
-
-  const w=canvas.width;
-  const h=canvas.height;
-
-  const left=62;
-  const right=12;
-  const top=12;
-  const bottom=32;
-
-  const pw=w-left-right;
-  const ph=h-top-bottom;
-
-  ctx.clearRect(0,0,w,h);
-
-  const maxY=Math.max(
-    ...points.map(p=>p.y),
-    target||0,
-    1
-  )*1.12;
-
-  ctx.font="10px Arial";
-  ctx.fillStyle="#687386";
-  ctx.strokeStyle="#e2e7ee";
-  ctx.lineWidth=1;
-
-  for(let i=0;i<=4;i++){
-    const y=top+ph*i/4;
-
-    ctx.beginPath();
-    ctx.moveTo(left,y);
-    ctx.lineTo(w-right,y);
-    ctx.stroke();
-
-    ctx.fillText(
-      number(maxY*(1-i/4),0),
-      3,y+4
-    );
-  }
-
-  ctx.strokeStyle="#8792a2";
-  ctx.beginPath();
-  ctx.moveTo(left,top);
-  ctx.lineTo(left,h-bottom);
-  ctx.lineTo(w-right,h-bottom);
-  ctx.stroke();
-
-  if(target!==null){
-    const y=top+ph*(1-target/maxY);
-    ctx.strokeStyle="#16845b";
-    ctx.setLineDash([5,4]);
-    ctx.beginPath();
-    ctx.moveTo(left,y);
-    ctx.lineTo(w-right,y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  ctx.strokeStyle="#2563eb";
-  ctx.lineWidth=2.5;
-  ctx.beginPath();
-
-  points.forEach((p,i)=>{
-    const x=left+pw*p.x/model.maxFuel;
-    const y=top+ph*(1-p.y/maxY);
-
-    if(i===0)ctx.moveTo(x,y);
-    else ctx.lineTo(x,y);
-  });
-
-  ctx.stroke();
-
-  ctx.fillStyle="#687386";
-  ctx.fillText("0",left-3,h-10);
-  ctx.fillText(number(model.maxFuel,0),w-right-35,h-10);
-  ctx.fillText("연료 질량 (kg)",w/2-35,h-1);
-}
-
 function drawCharts(){
-  const velocityPoints=[];
-  const costPoints=[];
-
-  for(let i=0;i<=100;i++){
-    const fuel=model.maxFuel*i/100;
-
-    velocityPoints.push({
-      x:fuel,
-      y:deltaV(fuel,model)
-    });
-
-    costPoints.push({
-      x:fuel,
-      y:cost(fuel,model)
-    });
-  }
-
-  drawChart(
-    "velocityChart",
-    velocityPoints,
-    results.target
-  );
-
-  drawChart("costChart",costPoints);
+ const v=model.v,points=Array.from({length:101},(_,i)=>v.max*i/100);
+ drawChart('dvChart',[{color:'#0f8b83',data:points.map(x=>({x,y:dv(x,v)}))}],model.escape);
+ drawChart('costChart',[{color:'#2563eb',data:points.map(x=>({x,y:cost(x,v)}))}]);
 }
-
-/* ==============================
-   알고리즘 간략 표시
-============================== */
-
-function getRecords(){
-  return algorithmRecords[$("algorithmType").value]||[];
+function selectChoice(which){
+ if(!model)return;chosen=which;
+ document.querySelectorAll('.pick').forEach(b=>b.classList.toggle('selected',b.dataset.choice===which));
+ const x=which==='cost'?model.min:which==='perf'?model.perf:model.balanced;
+ $('launchFuel').value=x;$('launchChoice').value=which;resetSim();
 }
-
-function stopAuto(){
-  if(autoTimer!==null){
-    clearInterval(autoTimer);
-    autoTimer=null;
-  }
-  $("algoAuto").textContent="자동 실행";
+document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>selectChoice(b.dataset.choice)));
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));}));
+$('calculate').addEventListener('click',calculate);
+$('reset').addEventListener('click',()=>{$('dry').value=1000;$('ve').value=9000;$('fuelPrice').value=10000;$('fixed').value=10000000;$('maxFuel').value=5000;$('planetSelect').value='earth';calculate();});
+$('launchChoice').addEventListener('change',()=>{let c=$('launchChoice').value;if(c==='custom')return;if(model)selectChoice(c);});
+$('launchFuel').addEventListener('input',()=>{$('launchChoice').value='custom';resetSim();});
+function rocketDv(remaining,initial,v){return v.ve*Math.log((v.dry+initial)/(v.dry+remaining));}
+function updateSim(t){
+ if(!model)return;
+ const x=Math.max(0,+$('launchFuel').value||0),v=model.v,remaining=x*(1-t),speed=rocketDv(remaining,x,v),spent=x-remaining;
+ const altitude=t*120,simTime=t*duration;
+ $('simDv').textContent=fmt(speed,1)+' m/s';$('simFuel').textContent=fmt(remaining,1)+' kg';$('simInitial').textContent=fmt(x,1)+' kg';$('simCost').textContent=won(cost(x,v));$('fuelBar').style.width=(x?100*remaining/x:0)+'%';
+ const y=105+t*230;$('rocket').style.bottom=y+'px';$('flame').style.opacity=t<1?'1':'0';
+ $('hudAltitude').textContent=fmt(altitude,1)+' km';$('hudSpeed').textContent=fmt(speed,1)+' m/s';$('hudFuel').textContent=fmt(remaining,1)+' kg';$('hudTime').textContent=fmt(simTime,1)+' s';
+ $('simResult').textContent=`누적 속도 변화량 ${fmt(speed,1)} m/s · 소모 연료 ${fmt(spent,1)} kg`;
 }
-
-function updateAlgorithm(){
-  const records=getRecords();
-  const position=algorithmPosition;
-
-  if(records.length===0){
-    $("algoLow").textContent="-";
-    $("algoHigh").textContent="-";
-    $("algoMid").textContent="-";
-    $("algoCount").textContent="0";
-    $("algoDecision").textContent="탐색 기록이 없습니다.";
-    $("algoProgress").textContent="";
-    return;
-  }
-
-  if(position===0){
-    const first=records[0];
-
-    $("algoLow").textContent=number(first.low,2);
-    $("algoHigh").textContent=number(first.high,2);
-    $("algoMid").textContent="-";
-    $("algoCount").textContent="0";
-    $("algoDecision").textContent="시작: 초기 탐색 범위를 설정했다.";
-  }else{
-    const current=records[position-1];
-
-    $("algoLow").textContent=number(current.low,2);
-    $("algoHigh").textContent=number(current.high,2);
-    $("algoMid").textContent=number(current.mid,2);
-    $("algoCount").textContent=current.count;
-    $("algoDecision").textContent=current.decision;
-  }
-
-  $("algoProgress").textContent=
-    position+"/"+records.length+" 단계 진행";
-
-  if(position===records.length){
-    $("algoDecision").textContent=
-      "탐색 완료: 최종 연료 질량을 결정했다.";
-  }
+function resetSim(){
+ if(anim)cancelAnimationFrame(anim);anim=null;running=false;elapsed=0;
+ $('rocket').style.bottom='105px';$('flame').style.opacity=0;$('flightState').textContent='READY · 발사 대기';$('hudAltitude').textContent='0.0 km';$('hudSpeed').textContent='0 m/s';$('hudTime').textContent='0.0 s';$('launchBtn').disabled=false;$('pauseBtn').disabled=true;$('pauseBtn').textContent='일시정지';
+ if(model)updateSim(0);else{$('simDv').textContent='0 m/s';$('simFuel').textContent='— kg';$('simInitial').textContent='— kg';$('simCost').textContent='—';$('simResult').textContent='먼저 분석실에서 최적화를 실행하세요.';}
 }
-
-function resetAlgorithm(){
-  stopAuto();
-  algorithmPosition=0;
-  updateAlgorithm();
+function frame(now){
+ if(!running)return;
+ if(!lastFrame)lastFrame=now;
+ const delta=Math.min((now-lastFrame)/1000,.06);lastFrame=now;
+ elapsed+=delta*(+$('simSpeed').value||1)/duration;
+ const t=Math.min(1,elapsed);updateSim(t);
+ if(t>=1){running=false;$('flightState').textContent='ENGINE BURNOUT · 연료 소진';$('launchBtn').disabled=false;$('pauseBtn').disabled=true;$('flame').style.opacity=0;const x=Math.max(0,+$('launchFuel').value||0),v=model.v,final=rocketDv(0,x,v);$('simResult').textContent=`연료 소진 완료 · 최종 이상적 속도 변화량 ${fmt(final,1)} m/s · 탈출 조건 ${final>=model.escape?'충족':'미충족'}`;return;}
+ anim=requestAnimationFrame(frame);
 }
-
-function nextAlgorithm(){
-  const records=getRecords();
-
-  if(algorithmPosition<records.length){
-    algorithmPosition++;
-    updateAlgorithm();
-  }
-
-  if(algorithmPosition>=records.length){
-    stopAuto();
-  }
-}
-
-function previousAlgorithm(){
-  stopAuto();
-
-  if(algorithmPosition>0){
-    algorithmPosition--;
-    updateAlgorithm();
-  }
-}
-
-function automaticAlgorithm(){
-  if(autoTimer!==null){
-    stopAuto();
-    return;
-  }
-
-  const records=getRecords();
-
-  if(algorithmPosition>=records.length){
-    algorithmPosition=0;
-    updateAlgorithm();
-  }
-
-  $("algoAuto").textContent="자동 중지";
-
-  autoTimer=setInterval(()=>{
-    nextAlgorithm();
-
-    if(algorithmPosition>=records.length){
-      stopAuto();
-    }
-  },450);
-}
-
-function changeAlgorithm(){
-  const type=$("algorithmType").value;
-
-  $("algorithmDescription").textContent=
-    type==="minimum"
-      ?"중간 연료량으로 탈출 속도 조건을 만족하는지 판단한다."
-      :"비용 대비 성능의 증가·감소 방향을 판단해 최댓값을 찾는다.";
-
-  resetAlgorithm();
-}
-
-/* ==============================
-   페이지 전환
-============================== */
-
-function changePage(name){
-  document.querySelectorAll(".page").forEach(page=>{
-    page.classList.toggle("active",page.id===name);
-  });
-
-  document.querySelectorAll(".nav-btn").forEach(btn=>{
-    btn.classList.toggle("active",btn.dataset.page===name);
-  });
-
-  if(name==="simulation"){
-    updateSimulationDisplay();
-  }
-
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-/* ==============================
-   시뮬레이션 데이터
-============================== */
-
-function selectedFuel(){
-  if(!results)return null;
-
-  const type=$("simulationChoice").value;
-
-  if(type==="minimum")return results.minimum;
-  if(type==="maximum")return results.maximum;
-
-  return results.balanced;
-}
-
-function simulationVelocity(remaining){
-  const initial=sim.initialFuel;
-
-  const initialMass=model.dry+initial;
-  const currentMass=model.dry+remaining;
-
-  return model.ve*Math.log(initialMass/currentMass);
-}
-
-function updateSimulationDisplay(){
-  if(!model||!results)return;
-
-  const fuel=selectedFuel();
-
-  if(sim.status==="idle"||sim.status==="finished"){
-    sim.initialFuel=fuel;
-    sim.remainingFuel=fuel;
-    sim.currentVelocity=0;
-  }
-
-  const remaining=sim.remainingFuel;
-  const burned=sim.initialFuel-remaining;
-
-  const totalVelocity=deltaV(sim.initialFuel,model);
-  const currentMass=model.dry+remaining;
-
-  $("simInitialFuel").textContent=number(sim.initialFuel,2)+" kg";
-  $("simRemainingFuel").textContent=number(remaining,2)+" kg";
-  $("simMass").textContent=number(currentMass,2)+" kg";
-  $("simVelocity").textContent=number(sim.currentVelocity,2)+" m/s";
-  $("simBurn").textContent=
-    number(sim.initialFuel>0?burned/sim.initialFuel*100:100,1)+"%";
-
-  $("simCost").textContent=won(cost(sim.initialFuel,model));
-
-  $("burnFill").style.width=
-    (sim.initialFuel>0?burned/sim.initialFuel*100:100)+"%";
-
-  if(totalVelocity>0){
-    $("simVelocity").title=
-      "최종 예상 속도 변화량: "+number(totalVelocity,2)+" m/s";
-  }
-}
-
-/* ==============================
-   발사 애니메이션
-============================== */
-
-function renderSimulation(){
-  if(!model)return;
-
-  const fuelFraction=Math.max(
-    0,1-sim.elapsed/sim.duration
-  );
-
-  sim.remainingFuel=sim.initialFuel*fuelFraction;
-
-  sim.currentVelocity=simulationVelocity(
-    sim.remainingFuel
-  );
-
-  const finalVelocity=deltaV(sim.initialFuel,model);
-
-  const progress=finalVelocity>0
-    ?sim.currentVelocity/finalVelocity
-    :1;
-
-  const stageHeight=$("simStage").clientHeight;
-  const maxHeight=stageHeight-155;
-
-  const rocketHeight=35+maxHeight*Math.min(progress,1);
-
-  $("rocket").style.bottom=rocketHeight+"px";
-
-  $("flame").style.display=
-    sim.elapsed<sim.duration?"block":"none";
-
-  updateSimulationDisplay();
-}
-
-function finishSimulation(){
-  sim.status="finished";
-  sim.elapsed=sim.duration;
-  sim.remainingFuel=0;
-  sim.currentVelocity=deltaV(sim.initialFuel,model);
-
-  renderSimulation();
-
-  $("simStatus").textContent="연료 소모 완료 · 시연 종료";
-  $("flame").style.display="none";
-
-  if(sim.frame!==null){
-    cancelAnimationFrame(sim.frame);
-    sim.frame=null;
-  }
-}
-
-function simulationLoop(now){
-  if(sim.status!=="running")return;
-
-  if(sim.lastTime===null){
-    sim.lastTime=now;
-  }
-
-  const dt=Math.min((now-sim.lastTime)/1000,0.05);
-
-  sim.lastTime=now;
-  sim.elapsed+=dt*1000;
-
-  if(sim.elapsed>=sim.duration){
-    finishSimulation();
-    return;
-  }
-
-  renderSimulation();
-
-  $("simStatus").textContent="발사 및 연료 소모 진행 중";
-
-  sim.frame=requestAnimationFrame(simulationLoop);
-}
-
-function startSimulation(){
-  if(!results||!model){
-    alert("먼저 최적화 분석을 실행해 주세요.");
-    return;
-  }
-
-  if(sim.status==="running")return;
-
-  if(sim.status==="finished"){
-    restartSimulation();
-  }
-
-  if(sim.status==="idle"){
-    sim.initialFuel=selectedFuel();
-    sim.remainingFuel=sim.initialFuel;
-    sim.elapsed=0;
-    sim.currentVelocity=0;
-  }
-
-  sim.status="running";
-  sim.lastTime=null;
-
-  $("simStatus").textContent="발사 진행 중";
-
-  sim.frame=requestAnimationFrame(simulationLoop);
-}
-
-function pauseSimulation(){
-  if(sim.status!=="running")return;
-
-  sim.status="paused";
-
-  if(sim.frame!==null){
-    cancelAnimationFrame(sim.frame);
-    sim.frame=null;
-  }
-
-  $("simStatus").textContent="일시정지 상태";
-}
-
-function resumeSimulation(){
-  if(sim.status!=="paused")return;
-
-  sim.status="running";
-  sim.lastTime=null;
-
-  $("simStatus").textContent="발사 재개";
-
-  sim.frame=requestAnimationFrame(simulationLoop);
-}
-
-function restartSimulation(){
-  if(sim.frame!==null){
-    cancelAnimationFrame(sim.frame);
-    sim.frame=null;
-  }
-
-  sim.status="idle";
-  sim.elapsed=0;
-  sim.lastTime=null;
-  sim.initialFuel=selectedFuel();
-  sim.remainingFuel=sim.initialFuel;
-  sim.currentVelocity=0;
-
-  $("rocket").style.bottom="30px";
-  $("flame").style.display="block";
-
-  $("simStatus").textContent="발사 대기 중";
-
-  updateSimulationDisplay();
-}
-
-function changeSimulationChoice(){
-  if(!results)return;
-
-  restartSimulation();
-}
-
-/* ==============================
-   이벤트 연결
-============================== */
-
-$("runOptimization").addEventListener("click",calculate);
-
-document.querySelectorAll(".nav-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    changePage(btn.dataset.page);
-  });
+$('launchBtn').addEventListener('click',()=>{
+ if(!model){$('simResult').textContent='먼저 최적화 분석을 실행하세요.';return;}
+ const x=+$('launchFuel').value;if(!Number.isFinite(x)||x<0){$('simResult').textContent='연료 질량을 확인하세요.';return;}
+ resetSim();running=true;lastFrame=0;$('flightState').textContent='ASCENT · 상승 중';$('launchBtn').disabled=true;$('pauseBtn').disabled=false;anim=requestAnimationFrame(frame);
 });
-
-$("algorithmType").addEventListener("change",changeAlgorithm);
-
-$("algoReset").addEventListener("click",resetAlgorithm);
-$("algoPrev").addEventListener("click",previousAlgorithm);
-$("algoNext").addEventListener("click",nextAlgorithm);
-$("algoAuto").addEventListener("click",automaticAlgorithm);
-
-$("goSimulation").addEventListener("click",()=>{
-  if(!results)return;
-
-  restartSimulation();
-  changePage("simulation");
-});
-
-$("simulationChoice").addEventListener(
-  "change",changeSimulationChoice
-);
-
-$("startSimulation").addEventListener(
-  "click",startSimulation
-);
-
-$("pauseSimulation").addEventListener(
-  "click",pauseSimulation
-);
-
-$("resumeSimulation").addEventListener(
-  "click",resumeSimulation
-);
-
-$("restartSimulation").addEventListener(
-  "click",restartSimulation
-);
-
+$('pauseBtn').addEventListener('click',()=>{if(running){running=false;if(anim)cancelAnimationFrame(anim);$('pauseBtn').textContent='계속하기';$('flightState').textContent='PAUSED · 일시정지';}else{running=true;lastFrame=0;$('pauseBtn').textContent='일시정지';$('flightState').textContent='ASCENT · 상승 중';anim=requestAnimationFrame(frame);}});
+$('restartBtn').addEventListener('click',resetSim);
+calculate();
 </script>
 </body>
 </html>
