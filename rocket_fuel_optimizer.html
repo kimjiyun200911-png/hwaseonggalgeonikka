@@ -309,5 +309,80 @@ $('pauseBtn').addEventListener('click',()=>{if(running){running=false;if(anim)ca
 $('restartBtn').addEventListener('click',resetSim);
 calculate();
 </script>
+<style>
+.algo details{border:1px solid var(--line);margin-top:10px}
+.algo summary{padding:13px;font-weight:800;font-size:13px;cursor:pointer;background:#f8fafc}
+.algo .body{padding:13px;font-size:12px;line-height:1.7;color:#475569}
+.algo .scroll{overflow-x:auto;margin-top:8px}
+.algo table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+.algo th,.algo td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.algo th{background:#f1f5f9;color:var(--text)}
+</style>
+<script>
+(function(){
+ const box=document.createElement('div');
+ box.className='panel algorithm algo';
+ box.innerHTML=`<h2 class="section-title">최적화 알고리즘 작동 과정</h2>
+ <div class="notice">
+ <b>로켓 방정식</b> Δv = ve × ln((mdry + mfuel) / mdry)<br>
+ <b>탈출 속도</b> vescape = √(2GM / R)<br>
+ <b>총비용</b> C = Cfixed + mfuel × pfuel<br>
+ ve 배기 속도, mdry 연료 제외 질량, mfuel 연료 질량, G 중력 상수, M 천체 질량, R 천체 반지름, Cfixed 고정비, pfuel 연료 단가
+ </div>
+ <details open><summary>비용 최소화: 이분 탐색으로 최소 연료량 찾기</summary><div class="body" id="algoMin"></div></details>
+ <details><summary>비용 대비 성능: 미분값의 부호로 최적점 찾기</summary><div class="body" id="algoBal"></div></details>
+ <details><summary>성능 최대화: 최대 연료 적재량 선택</summary><div class="body" id="algoMax"></div></details>`;
+ $('results').appendChild(box);
+
+ // 처음 5회와 마지막 회차만 표시
+ const table=(head,rows)=>{
+  const tr=r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+  return `<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.slice(0,5).map(tr).join('')}<tr><td colspan="${head.length}">중간 과정 생략</td></tr>${tr(rows[rows.length-1])}</table></div>`;
+ };
+ const range=(a,b)=>`${fmt(a)} ~ ${fmt(b)}`;
+
+ function render(){
+  if(!model||$('results').style.display==='none')return;
+  const {v,escape,min,balanced,perf}=model;
+
+  // 1. bisectMin과 같은 계산을 기록
+  let lo=0,hi=v.max,rows=[];
+  for(let i=1;i<=90;i++){
+   const mid=(lo+hi)/2,d=dv(mid,v),ok=d>=escape;
+   rows.push([i,range(lo,hi),fmt(mid),fmt(d,1),ok?'달성':'미달',ok?'더 적어도 되는지 확인: 상한 = 중간값':'연료 부족: 하한 = 중간값']);
+   if(ok)hi=mid;else lo=mid;
+  }
+  $('algoMin').innerHTML=`목표: Δv가 ${fmt(escape,1)} m/s 이상이 되는 가장 적은 연료. 구간을 매번 절반으로 줄입니다.`
+   +table(['회차','탐색 구간 (kg)','중간값 (kg)','Δv (m/s)','탈출 속도','다음 구간'],rows)
+   +`<b>총 90회 반복, 수렴 결과 ${fmt(min)} kg</b>`;
+
+  // 2. bisectBalanced와 같은 계산을 기록
+  const slope=x=>v.ve*efficiencyDerivative(x,v)/cost(x,v)**2*1e9;
+  const sci=n=>(n>0?'+':'')+n.toExponential(3);
+  const gLo=efficiencyDerivative(min,v),gHi=efficiencyDerivative(v.max,v);
+  let html=`효율 E(x) = Δv / C. 미분값이 <b>+</b>이면 연료를 늘릴수록 효율이 올라가므로 최적점은 오른쪽, <b>−</b>이면 왼쪽에 있습니다. (미분값 단위: 10억 원당 효율의 kg당 변화)
+  <br>경계 확인: 하한 ${fmt(min)} kg에서 ${sci(slope(min))}, 상한 ${fmt(v.max)} kg에서 ${sci(slope(v.max))}`;
+  if(gLo<=0){
+   html+=`<br><b>하한에서 이미 미분값이 0 이하</b>이므로 연료를 더 넣을수록 효율이 떨어집니다. 따라서 반복 없이(0회) 하한 ${fmt(balanced)} kg이 최적입니다. 비용 최소 결과와 같습니다.`;
+  }else if(gHi>=0){
+   html+=`<br><b>상한에서도 미분값이 0 이상</b>이므로 반복 없이(0회) 상한 ${fmt(balanced)} kg이 최적입니다.`;
+  }else{
+   let a=min,b=v.max,r=[];
+   for(let i=1;i<=90;i++){
+    const mid=(a+b)/2,up=efficiencyDerivative(mid,v)>0;
+    r.push([i,range(a,b),fmt(mid),sci(slope(mid)),up?'오른쪽: 하한 = 중간값':'왼쪽: 상한 = 중간값']);
+    if(up)a=mid;else b=mid;
+   }
+   html+=table(['회차','탐색 구간 (kg)','중간값 (kg)','미분값','탐색 방향'],r)+`<b>총 90회 반복, 수렴 결과 ${fmt(balanced)} kg</b>`;
+  }
+  $('algoBal').innerHTML=html;
+
+  $('algoMax').innerHTML=`ln 함수는 계속 증가하므로 연료가 많을수록 Δv도 커집니다. 탐색할 필요 없이 최대 적재량을 선택합니다.<br><b>${fmt(perf)} kg, Δv ${fmt(dv(perf,v),1)} m/s (반복 0회)</b>`;
+ }
+ $('calculate').addEventListener('click',render);
+ $('reset').addEventListener('click',render);
+ render();
+})();
+</script>
 </body>
 </html>
